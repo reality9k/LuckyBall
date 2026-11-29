@@ -5,6 +5,8 @@ on:
     - cron: "0 13 * * 6"   # 토 22:00 KST (추첨 20:35 이후)
     - cron: "0 0 * * 0"    # 일 09:00 KST (토요일에 반영이 늦었을 때 재시도)
   workflow_dispatch:       # Actions 탭에서 수동 실행
+  push:                    # 수집 스크립트를 고치면 바로 한 번 검증
+    paths: [update.py, .github/workflows/update.yml]
 
 permissions:
   contents: write
