@@ -17,9 +17,13 @@ def fetch_after(cursor):
     q = f"srchDir=latest&srchCursorLtEpsd={cursor}" if cursor else "srchDir=center&srchLtEpsd=1"
     req = urllib.request.Request(BASE + q, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        data = json.load(r).get("data") or {}
+        body = json.load(r)
+    # 차단/점검 시 다른 응답이 오면 '새 회차 없음'으로 넘어가지 않고 실패시킨다
+    items = (body.get("data") or {}).get("list")
+    if not isinstance(items, list):
+        raise RuntimeError(f"예상과 다른 응답: {str(body)[:200]}")
     rows = []
-    for x in data.get("list") or []:
+    for x in items:
         d = x["ltRflYmd"]
         rows.append([x["ltEpsd"], f"{d[:4]}-{d[4:6]}-{d[6:]}",
                      *sorted(x[f"tm{i}WnNo"] for i in range(1, 7)), x["bnsWnNo"]])
