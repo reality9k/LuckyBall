@@ -1,0 +1,27 @@
+name: 당첨번호 갱신
+
+on:
+  schedule:
+    - cron: "0 13 * * 6"   # 토 22:00 KST (추첨 20:35 이후)
+    - cron: "0 0 * * 0"    # 일 09:00 KST (토요일에 반영이 늦었을 때 재시도)
+  workflow_dispatch:       # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python update.py
+      - name: 변경 시 커밋
+        run: |
+          git diff --quiet lotto.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "data: $(tail -2 lotto.json | head -1 | cut -d, -f1 | tr -d '[') 회 반영"
+          git push
